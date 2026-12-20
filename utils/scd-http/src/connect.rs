@@ -327,7 +327,7 @@ impl LanServerHandle {
         let mut graceful = stop_rx.clone();
         let http_task = tokio::spawn(async move {
             let shutdown = async move {
-                let _ = graceful.wait_for(|stopped| *stopped).await;
+                wait_stopped(&mut graceful).await;
             };
             let _ = axum::serve(listener, router)
                 .with_graceful_shutdown(shutdown)
@@ -397,11 +397,19 @@ impl LanServerHandle {
     }
 }
 
+async fn wait_stopped(rx: &mut watch::Receiver<bool>) {
+    while !*rx.borrow_and_update() {
+        if rx.changed().await.is_err() {
+            break;
+        }
+    }
+}
+
 async fn run_discovery(udp: UdpSocket, shared: Arc<Shared>, mut stop_rx: watch::Receiver<bool>) {
     let mut buf = [0u8; 256];
     loop {
         tokio::select! {
-            _ = stop_rx.wait_for(|stopped| *stopped) => break,
+            _ = wait_stopped(&mut stop_rx) => break,
             recv = udp.recv_from(&mut buf) => {
                 let Ok((len, addr)) = recv else {
                     continue;
@@ -570,7 +578,7 @@ async fn run_peer_socket(
     {
         loop {
             tokio::select! {
-                _ = stop_rx.wait_for(|stopped| *stopped) => break,
+                _ = wait_stopped(&mut stop_rx) => break,
                 changed = state_rx.changed() => {
                     if changed.is_err() {
                         break;
