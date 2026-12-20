@@ -42,6 +42,10 @@ pub use crate::ui_collection::{
     CollectionExportFormatArgs, CollectionLikeView, CollectionPlayView, CollectionSaveView,
     CollectionTrackItem,
 };
+pub use crate::ui_connect::{
+    ConnectEnabledArgs, ConnectNameArgs, ConnectOpenArgs, ConnectRegenArgs, ConnectRemoteCmdArgs,
+    ConnectTargetArgs, ConnectTransferArgs, ConnectUiView, UI_CONNECT_KEY,
+};
 pub use crate::ui_discover::{
     DiscoverAlbumCard, DiscoverAlbumFeedView, DiscoverAlbumKindArgs, DiscoverAlbumKindFilter,
     DiscoverAlbumMode, DiscoverAlbumModeArgs, DiscoverAlbumShelf, DiscoverAlbumSortArgs,

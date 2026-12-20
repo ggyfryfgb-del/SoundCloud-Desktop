@@ -55,7 +55,11 @@ export const RepeatBtn = memo(function RepeatBtn() {
 
 export const PlayPauseBtn = memo(function PlayPauseBtn() {
   const t = useT();
-  const playing = useSlice('player.now', (n) => n?.playing ?? false);
+  const localPlaying = useSlice('player.now', (n) => n?.playing ?? false);
+  const remotePeer = useSlice('ui.connect', (c) =>
+    c?.activeTargetId ? (c.peers.find((p) => p.id === c.activeTargetId) ?? null) : null,
+  );
+  const playing = remotePeer ? remotePeer.state.playing : localPlaying;
   const label = playing ? t('pause') : t('play');
 
   return (
@@ -65,7 +69,20 @@ export const PlayPauseBtn = memo(function PlayPauseBtn() {
       data-ui="play-button"
       aria-label={label}
       title={label}
-      onClick={() => void rpc('player.toggle').catch(() => {})}
+      onClick={() => {
+        if (remotePeer) {
+          void rpc('connect.remote_cmd', {
+            peerId: remotePeer.id,
+            action: 'toggle',
+            positionMs: null,
+            volume: null,
+            on: null,
+            mode: null,
+          }).catch(() => {});
+          return;
+        }
+        void rpc('player.toggle').catch(() => {});
+      }}
     >
       {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
     </button>
@@ -74,6 +91,21 @@ export const PlayPauseBtn = memo(function PlayPauseBtn() {
 
 export const PlayerTransport = memo(function PlayerTransport() {
   const t = useT();
+  const remotePeerId = useSlice('ui.connect', (c) => c?.activeTargetId ?? null);
+  const sendRemoteOrLocal = (action: 'prev' | 'next') => {
+    if (remotePeerId) {
+      void rpc('connect.remote_cmd', {
+        peerId: remotePeerId,
+        action,
+        positionMs: null,
+        volume: null,
+        on: null,
+        mode: null,
+      }).catch(() => {});
+      return;
+    }
+    void rpc(action === 'prev' ? 'player.prev' : 'player.next').catch(() => {});
+  };
   return (
     <div className="npb-transport" data-ui="player-transport">
       <div data-ui="player-zone" data-zone="before" className="npb-near">
@@ -87,7 +119,7 @@ export const PlayerTransport = memo(function PlayerTransport() {
         title={t('prev')}
         className="npb-btn"
         icon={<PrevIcon size={17} />}
-        onClick={() => void rpc('player.prev').catch(() => {})}
+        onClick={() => sendRemoteOrLocal('prev')}
       />
       <PlayPauseBtn />
       <IconButton
@@ -98,7 +130,7 @@ export const PlayerTransport = memo(function PlayerTransport() {
         title={t('next')}
         className="npb-btn"
         icon={<NextIcon size={17} />}
-        onClick={() => void rpc('player.next').catch(() => {})}
+        onClick={() => sendRemoteOrLocal('next')}
       />
       <div data-ui="player-zone" data-zone="after" className="npb-near">
         <RepeatBtn />

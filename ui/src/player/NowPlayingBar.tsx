@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { ConnectButton, RemoteDeviceBar } from '../connect';
 import { isPageVisible, subscribeVisibility, useSlice } from '../core';
 import type { AmbientSceneView, PlayerLoadView, PlayerNow } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
@@ -111,6 +112,7 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
       >
         <div className="npb-glass" />
         <DockLoadRing />
+        <RemoteDeviceBar />
 
         <div className="npb-content">
           <PlayerZoneBoard surface="player">
@@ -129,6 +131,7 @@ export const NowPlayingBar = memo(function NowPlayingBar() {
               </ProfileScope>
 
               <div className="npb-right">
+                <ConnectButton />
                 <ProfileScope id="player-tools">
                   <PlayerZone surface="player" zone="right" className="npb-tool-btns" />
                 </ProfileScope>

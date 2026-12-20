@@ -46,6 +46,7 @@ mod ui_chat_media;
 mod ui_chat_room;
 mod ui_chat_thread;
 mod ui_collection;
+mod ui_connect;
 mod ui_discover;
 mod ui_gate;
 mod ui_home;

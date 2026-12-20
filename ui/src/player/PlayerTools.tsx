@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { rpc, useSlice } from '../core';
-import type { PlayerNow } from '../core/gen/rpc';
+import type { ConnectUiView, PlayerNow } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as socket from '../core/socket';
 import * as store from '../core/store';
@@ -79,6 +79,18 @@ export const PlayerVolume = memo(function PlayerVolume() {
   const onVolumeChange = useCallback(
     (next: number) => {
       paintChrome(next);
+      const connect = store.get('ui.connect') as ConnectUiView | undefined;
+      if (connect?.activeTargetId) {
+        void rpc('connect.remote_cmd', {
+          peerId: connect.activeTargetId,
+          action: 'volume',
+          positionMs: null,
+          volume: Math.min(100, Math.max(0, Math.round(next))),
+          on: null,
+          mode: null,
+        }).catch(() => {});
+        return;
+      }
       void rpc('player.set_volume', { volume: next }).catch(() => {});
     },
     [paintChrome],

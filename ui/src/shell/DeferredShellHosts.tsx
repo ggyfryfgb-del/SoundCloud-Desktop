@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { SessionRecoveryModal } from '../auth/SessionRecoveryModal';
+import { ConnectHost } from '../connect';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
@@ -52,6 +53,7 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           </ProfileScope>
           <SoundConsole />
           <TogetherHost />
+          <ConnectHost />
           <VoiceHost />
           <MobileLinkHost />
           <MobileSyncBanner />

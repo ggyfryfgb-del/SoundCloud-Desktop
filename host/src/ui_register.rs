@@ -36,6 +36,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     let star = crate::ui_star::register(&mut builder);
     crate::ui_picker::register(&mut builder);
     let together = crate::ui_together::register(&mut builder);
+    let connect = crate::ui_connect::register(&mut builder);
     let voice = crate::ui_voice::register(&mut builder);
     let queue = crate::ui_queue::register(&mut builder);
     let selection = crate::ui_selection::register(&mut builder);
@@ -82,6 +83,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     ]);
     tasks.extend(crate::ui_voice::bind(&app, voice));
     tasks.extend(crate::ui_together::bind(&app, together));
+    tasks.extend(crate::ui_connect::bind(&app, connect));
     tasks.extend(crate::ui_chat::bind(&app, chat));
     tasks.extend(crate::ui_chat_thread::bind(&app, chat_thread));
     tasks.extend(crate::ui_chat_media::bind(&app, chat_media));
@@ -119,6 +121,9 @@ pub(crate) fn close_child_overlay(app: &App) -> bool {
         || app
             .state::<crate::ui_together::TogetherUiController>()
             .close_overlay_if_open(app)
+        || app
+            .state::<crate::ui_connect::ConnectUiController>()
+            .close_overlay_if_open()
         || app
             .state::<crate::ui_import::ImportUiController>()
             .close_overlay_if_open(app)

@@ -1,4 +1,5 @@
 import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { ConnectButton, RemoteDeviceBar } from '../connect';
 import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
 import type { AbLoop } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -139,6 +140,7 @@ export const DeckControls = memo(function DeckControls({
       className="deck-round dk-controls"
       onContextMenu={onContextMenu}
     >
+      <RemoteDeviceBar />
       <div className="dk-controls__seek">
         <DeckSeek />
       </div>
@@ -147,7 +149,10 @@ export const DeckControls = memo(function DeckControls({
       </div>
       <div data-ui="deck-tray" className="dk-controls__tray">
         <PlayerZone surface="deck" zone="left" className="dk-controls__group" />
-        <PlayerZone surface="deck" zone="right" className="dk-controls__group" />
+        <div className="dk-controls__group">
+          <ConnectButton />
+          <PlayerZone surface="deck" zone="right" className="dk-controls__group" />
+        </div>
       </div>
     </div>
   );

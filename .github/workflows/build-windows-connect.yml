@@ -1,0 +1,81 @@
+name: Build Windows (Connect)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install protoc and nasm
+        shell: pwsh
+        run: |
+          $protoc = "$env:RUNNER_TEMP\protoc"
+          Invoke-WebRequest -Uri https://github.com/protocolbuffers/protobuf/releases/download/v33.1/protoc-33.1-win64.zip -OutFile "$protoc.zip"
+          Expand-Archive "$protoc.zip" -DestinationPath $protoc
+          Add-Content $env:GITHUB_PATH "$protoc\bin"
+          choco install nasm -y --no-progress
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Install Rust toolchain
+        shell: bash
+        run: bash scripts/ci-toolchain.sh
+
+      - name: Cache Cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: win-connect-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            win-connect-cargo-
+
+      - name: Build UI
+        working-directory: ui
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Build soundcloud-desktop.exe
+        shell: bash
+        run: cargo build --release --locked -p scd-shell-native --bin soundcloud-desktop
+
+      - name: Upload Windows binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SoundCloud-Desktop-Connect-Windows
+          path: target/release/soundcloud-desktop.exe
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp target/release/soundcloud-desktop.exe SoundCloud-Desktop-Connect.exe
+          if gh release view connect-latest >/dev/null 2>&1; then
+            gh release upload connect-latest SoundCloud-Desktop-Connect.exe --clobber
+          else
+            gh release create connect-latest SoundCloud-Desktop-Connect.exe --title "SoundCloud Desktop (Connect)" --notes "Windows build with bidirectional LAN Connect"
+          fi

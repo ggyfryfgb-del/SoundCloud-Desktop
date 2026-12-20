@@ -1,4 +1,5 @@
 mod auth;
+pub mod connect;
 mod guard;
 mod route;
 mod rpc;

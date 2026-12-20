@@ -232,6 +232,21 @@ export const PlayerTransportRow = memo(function PlayerTransportRow({
   surface: PlayerSurface;
 }) {
   const t = useT();
+  const remotePeerId = useSlice('ui.connect', (c) => c?.activeTargetId ?? null);
+  const sendRemoteOrLocal = (action: 'prev' | 'next') => {
+    if (remotePeerId) {
+      void rpc('connect.remote_cmd', {
+        peerId: remotePeerId,
+        action,
+        positionMs: null,
+        volume: null,
+        on: null,
+        mode: null,
+      }).catch(() => {});
+      return;
+    }
+    void rpc(action === 'prev' ? 'player.prev' : 'player.next').catch(() => {});
+  };
   return (
     <div className="npb-transport" data-ui="player-transport">
       <PlayerZone surface={surface} zone="before" className="npb-near" />
@@ -243,7 +258,7 @@ export const PlayerTransportRow = memo(function PlayerTransportRow({
         title={t('prev')}
         className="npb-btn"
         icon={<PrevIcon size={17} />}
-        onClick={() => void rpc('player.prev').catch(() => {})}
+        onClick={() => sendRemoteOrLocal('prev')}
       />
       <PlayPauseBtn />
       <IconButton
@@ -254,7 +269,7 @@ export const PlayerTransportRow = memo(function PlayerTransportRow({
         title={t('next')}
         className="npb-btn"
         icon={<NextIcon size={17} />}
-        onClick={() => void rpc('player.next').catch(() => {})}
+        onClick={() => sendRemoteOrLocal('next')}
       />
       <PlayerZone surface={surface} zone="after" className="npb-near" />
     </div>

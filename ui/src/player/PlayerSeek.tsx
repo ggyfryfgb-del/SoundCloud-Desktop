@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rpc, useConnectionStatus, usePageVisible, useSlice } from '../core';
-import type { AbLoop } from '../core/gen/rpc';
+import type { AbLoop, ConnectUiView } from '../core/gen/rpc';
+import * as store from '../core/store';
 import { useT } from '../i18n';
 import { Seek } from '../ui';
 
@@ -108,6 +109,18 @@ export const PlayerSeek = memo(function PlayerSeek() {
   const bars = track.urn && loaded?.urn === track.urn ? loaded.bars : fallback;
 
   const onSeek = useCallback((pos: number) => {
+    const connect = store.get('ui.connect') as ConnectUiView | undefined;
+    if (connect?.activeTargetId) {
+      void rpc('connect.remote_cmd', {
+        peerId: connect.activeTargetId,
+        action: 'seek',
+        positionMs: Math.max(0, Math.round(pos * 1000)),
+        volume: null,
+        on: null,
+        mode: null,
+      }).catch(() => {});
+      return;
+    }
     void rpc('player.seek', { pos }).catch(() => {});
   }, []);
 
